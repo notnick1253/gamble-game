@@ -67,7 +67,6 @@ shop_json = json.loads(content)
 
 schrift = pygame.font.Font(None, 100)
 
-
 class saving:
     def __init__(self, saved, notsaved):
 
@@ -98,6 +97,8 @@ class saving:
     def force_save(self):
 
         coins_on_file(coins)
+
+
 class Skin:
     def __init__(self, skin_id):
 
@@ -133,6 +134,8 @@ class Skin:
         slots_color = self.slots
 
         current_skin = self.name
+
+
 class Crate:
     def __init__(self, crate_id):
 
@@ -147,6 +150,8 @@ class Crate:
         self.price = crate["price"]
 
         self.items = crate["items"]
+
+
 class Shop:
     def __init__(self, row, id) -> None:
 
@@ -267,6 +272,7 @@ class Shop:
         pygame.draw.rect(screen, (0, 0, 0), tooltip_rect.inflate(10, 10))
 
         screen.blit(tooltip_surface, tooltip_rect)
+
 
 class Item:
     ...
@@ -427,7 +433,7 @@ class Slot:
         target_screen.set_clip(previous_clip)
         pygame.draw.rect(target_screen, inner_box_color, column_rect, 2)
 
-
+        
 class Slot_system:
     """Erstellt und steuert eine Anordnung aus drei oder fünf Walzen."""
 
@@ -560,10 +566,8 @@ class Slot_system:
 
         coins += payout
 
-
 def get_active_slot_system():
     return slot3 if slot_size == 3 else slot5
-
 
 # update_check()
 
@@ -740,7 +744,6 @@ def load_skins(user):
     for skin in user_skins:
         Skin(skin)
 
-
 def load_shop(shop):
 
     for shop_id, crate_ids in shop["shop"].items():
@@ -748,7 +751,6 @@ def load_shop(shop):
             Shop(shop_id, crate_id)
 
     Shop.create_layout(shop_layout)
-
 
 def coins_on_file():
 
@@ -790,7 +792,6 @@ def coins_on_file():
     if put_response.status_code == 200:
         indicator.save()
 
-
 def password_visibility(password, visibility):
 
     global eye_rect
@@ -824,7 +825,6 @@ def password_visibility(password, visibility):
         )
 
     return password
-
 
 def check_accounts(user, password):
 
@@ -866,7 +866,6 @@ def check_accounts(user, password):
         else:
             error = not error
 
-
 def handle(slots):
 
     global knob
@@ -895,7 +894,6 @@ def handle(slots):
     )
 
     knob = pygame.draw.circle(screen, slots_color, (lever_x + slots, knob_y), 10)
-
 
 def build_slot(size):
     """Zeichnet das gemeinsame Gehäuse und die Walzen der gewählten Anordnung."""
@@ -933,7 +931,6 @@ def build_slot(size):
     pygame.draw.rect(screen, outer_box_color, case_rect)
     pygame.draw.rect(screen, inner_box_color, inner_rect)
     get_active_slot_system().draw(screen, window_x / 2, window_y / 2)
-
 
 def switch():
 
@@ -981,7 +978,6 @@ def switch():
 
     screen.blit(die_fünf, (int(window_x / 2 + 15 - fünf_x / 2), 13))
 
-
 def alle_60_sekunden():
 
     jetzt = pygame.time.get_ticks()
@@ -993,7 +989,6 @@ def alle_60_sekunden():
 
         alle_60_sekunden.letzte_ausfuehrung = jetzt
 
-
 def save_indicator(status):
 
     global save_font, save_font_widht
@@ -1002,11 +997,9 @@ def save_indicator(status):
 
     save_font_widht = save_font.get_width()
 
-
 def hex(r, g, b):
 
     return f"#{r:02X}{g:02X}{b:02X}"
-
 
 alle_60_sekunden.letzte_ausfuehrung = pygame.time.get_ticks()
 
