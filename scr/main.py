@@ -1,22 +1,14 @@
 import random
-import os
-
 import pygame
-
 import json
-
 import requests
-
 import base64
-
-from update import update_check
 
 # ------------------ Fenster und Pygame ------------------
 
 pygame.init()
 
 window_x = 600
-
 window_y = 500
 
 screen = pygame.display.set_mode((window_x, window_y))
@@ -48,16 +40,11 @@ if token:
     headers["Authorization"] = f"Bearer {token}"
 
 response = requests.get(
-
     f"https://api.github.com/repos/{owner}/{repo}/contents/assets/crates.json",
-
     headers=headers,
-
     params={"ref": branch},
-
     timeout=15,
-
-    )
+)
 
 response.raise_for_status()
 
@@ -66,16 +53,11 @@ content = base64.b64decode(response.json()["content"]).decode("utf-8")
 crates_json = json.loads(content)
 
 response = requests.get(
-
     f"https://api.github.com/repos/{owner}/{repo}/contents/assets/shop.json",
-
     headers=headers,
-
     params={"ref": branch},
-
     timeout=15,
-
-    )
+)
 
 response.raise_for_status()
 
@@ -85,8 +67,8 @@ shop_json = json.loads(content)
 
 schrift = pygame.font.Font(None, 100)
 
-class saving:
 
+class saving:
     def __init__(self, saved, notsaved):
 
         self.saved = saved
@@ -108,19 +90,15 @@ class saving:
     def status(self):
 
         if self.saved:
-
             return "saved"
 
         elif self.notsaved:
-
             return "not saved!!!"
 
     def force_save(self):
 
         coins_on_file(coins)
-
 class Skin:
-
     def __init__(self, skin_id):
 
         colors = crates_json["items"]["skins"][skin_id]["colors"]
@@ -138,7 +116,6 @@ class Skin:
         all_skins[skin_id] = self
 
     @staticmethod
-
     def _parse_rgb(value):
 
         return tuple(int(part.strip()) for part in value.strip("()").split(","))
@@ -156,17 +133,13 @@ class Skin:
         slots_color = self.slots
 
         current_skin = self.name
-
 class Crate:
-
     def __init__(self, crate_id):
 
         if crate_id in crates_json["special_crates"]:
-
             crate = crates_json["special_crates"][crate_id]
 
         else:
-
             crate = crates_json["crates"][crate_id]
 
         self.name = crate["name"]
@@ -174,12 +147,10 @@ class Crate:
         self.price = crate["price"]
 
         self.items = crate["items"]
-
 class Shop:
-
     def __init__(self, row, id) -> None:
 
-        global shop_layout, shop_max_y
+        global shop_max_y
 
         shop_max_y = 0
 
@@ -191,12 +162,10 @@ class Shop:
 
     def create_layout(layout):
 
-        global crates_rect, shop_max_y
+        global shop_max_y
 
         for row, crates in layout.items():
-
             if not crates:
-
                 continue
 
             gap = 10
@@ -205,10 +174,9 @@ class Shop:
 
             crate_height = 100
 
-            crate_y = 50+((crate_height+gap)*(int(row)-1))
+            crate_y = 50 + ((crate_height + gap) * (int(row) - 1))
 
             for index, crate in enumerate(crates):
-
                 x = 50 + index * (crate_width + gap)
 
                 crate.rect = pygame.Rect(x, crate_y, crate_width, crate_height)
@@ -220,34 +188,75 @@ class Shop:
     def draw(crates):
 
         for crate in crates:
-
             center_x = crate.rect[0] + crate.rect[2] / 2
 
             center_y = crate.rect[1] + crate.rect[3] / 2 + scrool
 
-            pygame.draw.rect(screen, (255, 255, 255), (crate.rect[0], crate.rect[1]+scrool, crate.rect[2], crate.rect[3]), 1, 10)
+            pygame.draw.rect(
+                screen,
+                (255, 255, 255),
+                (crate.rect[0], crate.rect[1] + scrool, crate.rect[2], crate.rect[3]),
+                1,
+                10,
+            )
 
-            crate_name_surface = skin_menu_font.render(crate.name, False, (255, 255, 255))
+            crate_name_surface = skin_menu_font.render(
+                crate.name, False, (255, 255, 255)
+            )
 
-            crate_price_surface = skin_menu_font.render(f"{crate.price} coins", False, (255, 255, 255))
+            crate_price_surface = skin_menu_font.render(
+                f"{crate.price} coins", False, (255, 255, 255)
+            )
 
-            pygame.draw.rect(screen, (255, 255, 255), (center_x - 20, center_y -20, 40, 40), 1)
+            pygame.draw.rect(
+                screen, (255, 255, 255), (center_x - 20, center_y - 20, 40, 40), 1
+            )
 
-            pygame.draw.rect(screen, (255, 255, 255), (center_x - 15, center_y -15, 30, 30), 1)
+            pygame.draw.rect(
+                screen, (255, 255, 255), (center_x - 15, center_y - 15, 30, 30), 1
+            )
 
-            pygame.draw.line(screen, (255, 255, 255), (center_x - 15, center_y - 15), (center_x + 15, center_y + 15), 1)
+            pygame.draw.line(
+                screen,
+                (255, 255, 255),
+                (center_x - 15, center_y - 15),
+                (center_x + 15, center_y + 15),
+                1,
+            )
 
-            pygame.draw.line(screen, (255, 255, 255), (center_x + 15, center_y - 15), (center_x - 15, center_y + 15), 1)
+            pygame.draw.line(
+                screen,
+                (255, 255, 255),
+                (center_x + 15, center_y - 15),
+                (center_x - 15, center_y + 15),
+                1,
+            )
 
-            screen.blit(crate_name_surface, (crate.rect[0] + crate.rect[2] / 2 - crate_name_surface.get_width() / 2, crate.rect[1] + 10 + scrool))
+            screen.blit(
+                crate_name_surface,
+                (
+                    crate.rect[0]
+                    + crate.rect[2] / 2
+                    - crate_name_surface.get_width() / 2,
+                    crate.rect[1] + 10 + scrool,
+                ),
+            )
 
-            screen.blit(crate_price_surface, (crate.rect[0] + crate.rect[2] / 2 - crate_price_surface.get_width() / 2, crate.rect[1] + crate.rect[3] - 20+ scrool))
+            screen.blit(
+                crate_price_surface,
+                (
+                    crate.rect[0]
+                    + crate.rect[2] / 2
+                    - crate_price_surface.get_width() / 2,
+                    crate.rect[1] + crate.rect[3] - 20 + scrool,
+                ),
+            )
 
     def tooltip(crate):
 
-        center_x = crate.rect[0] + crate.rect[2] / 2
+        center_x = mouse_pos[0]
 
-        center_y = crate.rect[1] + crate.rect[3] / 2 + scrool
+        center_y = mouse_pos[1]
 
         tooltip_text = f"Items: {', '.join(crate.items)}"
 
@@ -255,13 +264,13 @@ class Shop:
 
         tooltip_rect = tooltip_surface.get_rect(center=(center_x, center_y - 40))
 
-        pygame.draw.rect(screen, (0,0,0), tooltip_rect.inflate(10, 10))
+        pygame.draw.rect(screen, (0, 0, 0), tooltip_rect.inflate(10, 10))
 
         screen.blit(tooltip_surface, tooltip_rect)
 
 class Item:
-
     ...
+
 
 class Slot:
     """Eine unabhängige Walze mit eigenem Ergebnis und eigener Animation."""
@@ -287,14 +296,16 @@ class Slot:
         self.total_height = float(current_offset)
 
         self.anchor_index = next(
-            (index for index, symbol in enumerate(self.symbols)
-             if symbol["name"] == "7"),
+            (
+                index
+                for index, symbol in enumerate(self.symbols)
+                if symbol["name"] == "7"
+            ),
             0,
         )
         anchor_surface = self.symbols[self.anchor_index]["surface"]
         self.anchor_center = (
-            self.symbol_offsets[self.anchor_index]
-            + anchor_surface.get_height() / 2
+            self.symbol_offsets[self.anchor_index] + anchor_surface.get_height() / 2
         )
         self.target_offset = None
         self.distance_to_stop = 0.0
@@ -308,7 +319,9 @@ class Slot:
 
         lengths = {len(info[key]) for key in required_keys}
         if len(lengths) != 1:
-            raise ValueError("Die Symbol-, Typ-, Gewicht- und Größenlisten müssen gleich lang sein.")
+            raise ValueError(
+                "Die Symbol-, Typ-, Gewicht- und Größenlisten müssen gleich lang sein."
+            )
 
         symbols = []
         for name, kind, weight, size in zip(
@@ -332,12 +345,14 @@ class Slot:
             else:
                 continue
 
-            symbols.append({
-                "name": name,
-                "type": kind,
-                "weight": weight,
-                "surface": surface,
-            })
+            symbols.append(
+                {
+                    "name": name,
+                    "type": kind,
+                    "weight": weight,
+                    "surface": surface,
+                }
+            )
 
         if symbols and sum(symbol["weight"] for symbol in symbols) <= 0:
             raise ValueError("Mindestens ein Symbolgewicht muss größer als 0 sein.")
@@ -354,8 +369,7 @@ class Slot:
         chosen_index = self.symbols.index(chosen_symbol)
         chosen_surface = chosen_symbol["surface"]
         chosen_center = (
-            self.symbol_offsets[chosen_index]
-            + chosen_surface.get_height() / 2
+            self.symbol_offsets[chosen_index] + chosen_surface.get_height() / 2
         )
         return (chosen_center - self.anchor_center) % self.total_height
 
@@ -413,6 +427,7 @@ class Slot:
         target_screen.set_clip(previous_clip)
         pygame.draw.rect(target_screen, inner_box_color, column_rect, 2)
 
+
 class Slot_system:
     """Erstellt und steuert eine Anordnung aus drei oder fünf Walzen."""
 
@@ -453,8 +468,7 @@ class Slot_system:
         """Wählt vor dem Drehen das gewichtete Ergebnis jeder Walze."""
         self.chosen_symbols = [slot.choose_symbol() for slot in self.slots]
         self.chosen_numbers = [
-            self._symbol_label(symbol["name"])
-            for symbol in self.chosen_symbols
+            self._symbol_label(symbol["name"]) for symbol in self.chosen_symbols
         ]
         return list(self.chosen_numbers)
 
@@ -465,10 +479,10 @@ class Slot_system:
 
         if coins < self.bet_amount:
             return
-        
+
         coins -= self.bet_amount
         self.payout = True
-        
+
         # Alle Ergebnisse werden vor der Animation festgelegt.
         self.choose_numbers()
         self.last_result = []
@@ -517,7 +531,7 @@ class Slot_system:
             slot.update(dt)
         if not self.is_spinning and self.chosen_numbers:
             self.last_result = list(self.chosen_numbers)
-            
+
         if not self.is_spinning and self.payout:
             self.coin_reback()
 
@@ -528,11 +542,11 @@ class Slot_system:
     def draw(self, target_screen, center_x, center_y):
         for slot in self.slots:
             slot.draw(target_screen, center_x, center_y)
-            
+
     def coin_reback(self):
         global coins
         self.payout = False
-        
+
         base_payout_total = 0
 
         for symbol, payouts_by_count in self.payout_combis.items():
@@ -541,19 +555,21 @@ class Slot_system:
             if sym_amount in payouts_by_count:
                 base_payout = payouts_by_count[sym_amount]
                 base_payout_total += base_payout
-        
+
         payout = round(base_payout_total * self.bet_amount / 100)
-        
+
         coins += payout
+
 
 def get_active_slot_system():
     return slot3 if slot_size == 3 else slot5
+
 
 # update_check()
 
 indicator = saving(True, False)
 
-#-------------------- Skins, Crates ----------------------
+# -------------------- Skins, Crates ----------------------
 
 all_skins = {}
 
@@ -563,33 +579,30 @@ crates_rect = []
 
 scrool = 0
 
-#----------------------- slot system ---------------------
+# ----------------------- slot system ---------------------
 
 test = 0
 
 slot3_info = {
-
     "symbols": ["Cherrie", "Dollar", "Grapes", "Strawberry", "7"],
-
     "type": ["img", "img", "img", "img", "text"],
-
     "weight": [40, 5, 20, 25, 10],
-
-    "size": [(64,64), (48, 48), (64,64), (64,64), None]
-
-    }
+    "size": [(64, 64), (48, 48), (64, 64), (64, 64), None],
+}
 
 slot5_info = {
-
-    "symbols": ["Cherrie", "Dollar", "Grapes", "Strawberry", "7", ("X", "-", "M", "A", "S")],
-
+    "symbols": [
+        "Cherrie",
+        "Dollar",
+        "Grapes",
+        "Strawberry",
+        "7",
+        ("X", "-", "M", "A", "S"),
+    ],
     "type": ["img", "img", "img", "img", "text", "text-combi"],
-
     "weight": [40, 5, 20, 25, 5, 5],
-
-    "size": [(64,64), (48, 48), (64,64), (64,64), None, None]
-
-    }
+    "size": [(64, 64), (48, 48), (64, 64), (64, 64), None, None],
+}
 
 slot3_combis = {
     "Cherrie": {3: 100},
@@ -650,7 +663,7 @@ password_box_rect = pygame.rect.Rect(window_x / 2 - 100, window_y / 2 + 40, 200,
 
 save_font_rect = pygame.rect.Rect(window_x - 80, window_y - 20, 80, 20)
 
-settings_rect = pygame.rect.Rect(window_x-30, 10, 20, 15)
+settings_rect = pygame.rect.Rect(window_x - 30, 10, 20, 15)
 
 exit_button_rect = pygame.rect.Rect(10, 10, 30, 30)
 
@@ -675,7 +688,9 @@ inputt = pygame.font.Font(None, 30)
 
 error_font = pygame.font.Font(None, 20)
 
-error_message_surface = error_font.render("password or username is wrong. Please try again", True, (255, 0, 0))
+error_message_surface = error_font.render(
+    "password or username is wrong. Please try again", True, (255, 0, 0)
+)
 
 hdhjs = pygame.font.Font(None, 35)
 
@@ -713,6 +728,7 @@ dragging = False
 
 returning = False
 
+
 def load_skins(user):
 
     global current_skin
@@ -722,33 +738,27 @@ def load_skins(user):
     current_skin = user["user"]["current_skin"]
 
     for skin in user_skins:
-
         Skin(skin)
+
 
 def load_shop(shop):
 
     for shop_id, crate_ids in shop["shop"].items():
-
         for crate_id in crate_ids:
-
             Shop(shop_id, crate_id)
 
     Shop.create_layout(shop_layout)
+
 
 def coins_on_file():
 
     indicator.notsaving()
 
     get_response = requests.get(
-
         f"{url}/{username_input}.json",
-
         headers=headers,
-
         params={"ref": branch},
-
         timeout=15,
-
     )
 
     get_response.raise_for_status()
@@ -760,89 +770,74 @@ def coins_on_file():
     account["user"]["current_skin"] = current_skin
 
     content = base64.b64encode(
-
         json.dumps(account, ensure_ascii=False, indent=2).encode("utf-8")
-
     ).decode("utf-8")
 
     put_response = requests.put(
-
         f"{url}/{username_input}.json",
-
         headers=headers,
-
         json={
-
             "message": f"Coins für {username_input} aktualisieren",
-
             "content": content,
-
             "sha": data["sha"],
-
             "branch": branch,
-
         },
-
         timeout=15,
-
     )
 
     put_response.raise_for_status()
 
     if put_response.status_code == 200:
-
         indicator.save()
+
 
 def password_visibility(password, visibility):
 
     global eye_rect
 
-    eye_rect = pygame.Rect(
+    eye_rect = pygame.Rect(window_x / 2 + 73, window_y / 2 + 48, 24, 20)
 
-        window_x / 2 + 73,
-
-        window_y / 2 + 48,
-
-        24,
-
-        20
-
+    pygame.draw.ellipse(
+        screen, (255, 255, 255), (window_x / 2 + 75, window_y / 2 + 51.25, 20, 12.5)
     )
 
-    pygame.draw.ellipse(screen, (255,255,255), (window_x/2+75, window_y/2+51.25, 20, 12.5))
-
-    pygame.draw.circle(screen, (0,0,0), (window_x/2+85, window_y/2+57.5), 6)
+    pygame.draw.circle(screen, (0, 0, 0), (window_x / 2 + 85, window_y / 2 + 57.5), 6)
 
     if not visibility and not default_password:
-
-        pygame.draw.line(screen, (255,255,255), (window_x/2+75,window_y/2+51.25), (window_x/2+95, window_y/2+63.75), 2)
+        pygame.draw.line(
+            screen,
+            (255, 255, 255),
+            (window_x / 2 + 75, window_y / 2 + 51.25),
+            (window_x / 2 + 95, window_y / 2 + 63.75),
+            2,
+        )
 
         password = "*" * len(password)
 
     elif not visibility:
-
-        pygame.draw.line(screen, (255,255,255), (window_x/2+75,window_y/2+51.25), (window_x/2+95, window_y/2+63.75), 2)
+        pygame.draw.line(
+            screen,
+            (255, 255, 255),
+            (window_x / 2 + 75, window_y / 2 + 51.25),
+            (window_x / 2 + 95, window_y / 2 + 63.75),
+            2,
+        )
 
     return password
+
 
 def check_accounts(user, password):
 
     global error, coins, account, account_sha
 
     response = requests.get(
-
         f"{url}/{user}.json",
-
         headers=headers,
-
         params={"ref": branch},
-
         timeout=15,
-
     )
 
     if response.status_code == 404:
-
         error = True
 
         return
@@ -858,13 +853,10 @@ def check_accounts(user, password):
     account = json.loads(file_bytes.decode("utf-8"))
 
     if response.status_code == 200:
-
         if error:
-
             error = not error
 
         if password == account["user"]["password"]:
-
             coins = account["user"]["assets"]["coins"]
 
             load_skins(account)
@@ -872,60 +864,38 @@ def check_accounts(user, password):
             return True
 
         else:
-
             error = not error
+
 
 def handle(slots):
 
     global knob
 
     pygame.draw.rect(
-
         screen,
-
         background_color,
-
         (
-
             window_x / 2 + 160 + slots,
-
             100,
-
             window_x - (window_x / 2 + 145) + slots,
-
-            window_y-200
-
-        )
-
+            window_y - 200,
+        ),
     )
 
-    pygame.draw.rect(screen, inner_box_color, (window_x / 2 + 155 + slots, window_y/2- 25, 30, 50))
+    pygame.draw.rect(
+        screen, inner_box_color, (window_x / 2 + 155 + slots, window_y / 2 - 25, 30, 50)
+    )
 
     pygame.draw.line(
-
         screen,
-
         outer_box_color,
-
         (lever_x + slots, knob_y),
-
         (lever_x + slots, window_y / 2),
-
-        7
-
+        7,
     )
 
-    knob = pygame.draw.circle(
+    knob = pygame.draw.circle(screen, slots_color, (lever_x + slots, knob_y), 10)
 
-        screen,
-
-        slots_color,
-
-        (lever_x + slots, knob_y),
-
-        10
-
-    )
 
 def build_slot(size):
     """Zeichnet das gemeinsame Gehäuse und die Walzen der gewählten Anordnung."""
@@ -964,123 +934,87 @@ def build_slot(size):
     pygame.draw.rect(screen, inner_box_color, inner_rect)
     get_active_slot_system().draw(screen, window_x / 2, window_y / 2)
 
+
 def switch():
 
     if slot_size == 5:
-
         left = (255, 255, 255)
 
         right = (0, 0, 0)
 
-        block = (window_x/2+4, 14, 22, 25)
+        block = (window_x / 2 + 4, 14, 22, 25)
 
     elif slot_size == 3:
-
         left = (0, 0, 0)
 
         right = (255, 255, 255)
 
-        block = (window_x/2-26, 14, 22, 25)
+        block = (window_x / 2 - 26, 14, 22, 25)
 
-    screen.fill(background_color, (window_x/2-30, 0, 60, 115))
-
-    pygame.draw.rect(screen, outer_box_color, (window_x/2-35, window_y/2-85, 70, 25))
-
-    pygame.draw.rect(screen, inner_box_color, (window_x/2-35, window_y/2-60, 70, 15))
+    screen.fill(background_color, (window_x / 2 - 30, 0, 60, 115))
 
     pygame.draw.rect(
-
-        screen,
-
-        (255, 255, 255),
-
-        (window_x/2-30, 10, 60, 33),
-
-        1
-
+        screen, outer_box_color, (window_x / 2 - 35, window_y / 2 - 85, 70, 25)
     )
 
     pygame.draw.rect(
+        screen, inner_box_color, (window_x / 2 - 35, window_y / 2 - 60, 70, 15)
+    )
 
+    pygame.draw.rect(screen, (255, 255, 255), (window_x / 2 - 30, 10, 60, 33), 1)
+
+    pygame.draw.rect(
         screen,
-
         (255, 255, 255),
-
         block,
-
     )
 
-    die_drei = switch_font.render(
-
-        "3",
-
-        True,
-
-        left
-
-    )
+    die_drei = switch_font.render("3", True, left)
 
     drei_x = die_drei.get_width()
 
-    die_fünf = switch_font.render(
-
-        "5",
-
-        True,
-
-        right
-
-    )
+    die_fünf = switch_font.render("5", True, right)
 
     fünf_x = die_fünf.get_width()
 
-    screen.blit(
+    screen.blit(die_drei, (int(window_x / 2 - 15 - drei_x / 2), 13))
 
-        die_drei,
+    screen.blit(die_fünf, (int(window_x / 2 + 15 - fünf_x / 2), 13))
 
-        (int(window_x/2-15-drei_x/2), 13)
-
-        )
-
-    screen.blit(
-
-        die_fünf,
-
-        (int(window_x/2+15-fünf_x/2), 13)
-
-        )
 
 def alle_60_sekunden():
 
     jetzt = pygame.time.get_ticks()
 
     if jetzt - alle_60_sekunden.letzte_ausfuehrung >= 60_000:
-
-# Hier deine Aktion einfügen
+        # Hier deine Aktion einfügen
 
         coins_on_file(coins)
 
         alle_60_sekunden.letzte_ausfuehrung = jetzt
 
+
 def save_indicator(status):
 
     global save_font, save_font_widht
 
-    save_font = creator.render(
-
-        indicator.status(), True, (255,255,255)
-
-    )
+    save_font = creator.render(indicator.status(), True, (255, 255, 255))
 
     save_font_widht = save_font.get_width()
+
 
 def hex(r, g, b):
 
     return f"#{r:02X}{g:02X}{b:02X}"
 
+
 alle_60_sekunden.letzte_ausfuehrung = pygame.time.get_ticks()
 
 load_shop(shop_json)
+
+settings_btn = pygame.Rect(0, 0, 0, 0)
+skins_btn = pygame.Rect(0, 0, 0, 0)
+inventory_skin = []
 
 running = True
 dt = 1 / 60
@@ -1142,15 +1076,15 @@ while running:
                         indicator.notsaving()
                         break
 
-            elif menu_state == "shop":
-                if exit_button_rect.collidepoint(event.pos):
-                    menu_state = "slot machine"
-                else:
-                    for crate in crates_rect:
-                        if crate.rect.collidepoint(event.pos[0], event.pos[1] - scrool):
-                            tooltip = True
-                            tooltip_crate = crate
-                            break
+            elif menu_state == "shop" and exit_button_rect.collidepoint(event.pos):
+                menu_state = "slot machine"
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+            for crate in crates_rect:
+                if crate.rect.collidepoint(event.pos[0], event.pos[1] - scrool):
+                    mouse_pos = event.pos
+                    tooltip = True
+                    tooltip_crate = crate
+                    break
 
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             if dragging:
@@ -1209,96 +1143,79 @@ while running:
         if slot_running and not active_slot_system.is_spinning:
             # Alle Walzen sind jetzt auf ihren vorher gewählten Ergebnissen.
             slot_running = False
-            
+
         all_skins[current_skin].apply()
 
         screen.fill(background_color)
 
         if dragging:
-
             mouse_y = pygame.mouse.get_pos()[1]
 
             knob_y = mouse_y
 
             if knob_y > lever_bottom:
-
                 knob_y = lever_bottom
 
             if knob_y < lever_top:
-
                 knob_y = lever_top
 
         if returning and not dragging:
-
             speed = 225
 
             knob_y -= speed * dt
 
             if knob_y <= lever_top:
-
                 knob_y = lever_top
 
                 returning = False
 
-# Hier stellst du 3 oder 5 Slots ein
+        # Hier stellst du 3 oder 5 Slots ein
 
         build_slot(slot_size)
 
         save_indicator(None)
 
         creator_schrift = creator.render(
-
-            "- created by not.nick -",
-
-            True,
-
-            (150, 150, 150)
-
+            "- created by not.nick -", True, (150, 150, 150)
         )
 
         creator_x = creator_schrift.get_width()
 
         creator_x = creator_schrift.get_width()
 
-        screen.blit(save_font, (window_x-save_font_widht-10, window_y-20))
+        screen.blit(save_font, (window_x - save_font_widht - 10, window_y - 20))
 
-        screen.blit(
+        screen.blit(creator_schrift, (window_x / 2 - creator_x / 2, window_y - 20))
 
-            creator_schrift,
+        coin_count = hdhjs.render(f"coins: {coins}", True, (255, 255, 255))
 
-            (window_x / 2 - creator_x / 2, window_y - 20)
-
-        )
-
-        coin_count = hdhjs.render(
-
-            f"coins: {coins}",
-
-            True,
-
-            (255, 255, 255)
-
-        )
-
-        screen.blit(
-
-            coin_count,
-
-            (10, 10)
-
-        )
+        screen.blit(coin_count, (10, 10))
 
         switch()
 
         pygame.draw.rect(screen, background_color, shop_symbol)
 
-        pygame.draw.polygon(screen, (255, 255, 255), [(window_x-35, 35), (window_x-15, 35), (window_x-10, 20), (window_x-40, 20)], 1)
+        pygame.draw.polygon(
+            screen,
+            (255, 255, 255),
+            [
+                (window_x - 35, 35),
+                (window_x - 15, 35),
+                (window_x - 10, 20),
+                (window_x - 40, 20),
+            ],
+            1,
+        )
 
-        pygame.draw.rect(screen, (255, 255, 255), (window_x-42, 17, 34, 4), 1, 5)
+        pygame.draw.rect(screen, (255, 255, 255), (window_x - 42, 17, 34, 4), 1, 5)
 
-        pygame.draw.line(screen, (255, 255, 255), (window_x-30, 23), (window_x-25, 10), 2)
+        pygame.draw.line(
+            screen, (255, 255, 255), (window_x - 30, 23), (window_x - 25, 10), 2
+        )
 
-        pygame.draw.line(screen, (255, 255, 255), (window_x-20, 23), (window_x-25, 10), 2)
+        pygame.draw.line(
+            screen, (255, 255, 255), (window_x - 20, 23), (window_x - 25, 10), 2
+        )
 
         handle(slots)
 
@@ -1318,9 +1235,7 @@ while running:
             True,
             (255, 255, 255),
         )
-        title_rect = title_surface.get_rect(
-            center=(window_x // 2, window_y // 2 - 50)
-        )
+        title_rect = title_surface.get_rect(center=(window_x // 2, window_y // 2 - 50))
 
         pygame.draw.rect(screen, (255, 255, 255), username_box_rect, 1)
         pygame.draw.rect(screen, (255, 255, 255), password_box_rect, 1)
@@ -1366,16 +1281,11 @@ while running:
         )
 
     elif menu_state == "settings":
-
-        settings_title = title.render(
-
-            "Settings", True, (255, 255, 255)
-
-        )
+        settings_title = title.render("Settings", True, (255, 255, 255))
 
         settings_title_widht = settings_title.get_width()
 
-# exit btn
+        # exit btn
 
         pygame.draw.rect(screen, (255, 0, 0), exit_button_rect)
 
@@ -1383,59 +1293,122 @@ while running:
 
         pygame.draw.line(screen, (255, 255, 255), (35, 15), (15, 35), 3)
 
-# autosave intervall
+        # autosave intervall
 
-        screen.blit(settings_title, (window_x/2-settings_title_widht/2, 10))
+        screen.blit(settings_title, (window_x / 2 - settings_title_widht / 2, 10))
 
     elif menu_state == "skins":
-
         all_skins[current_skin].apply()
 
-        skins_title = title.render(
+        skins_title = title.render("Skins", True, (255, 255, 255))
 
-            "Skins", True, (255, 255, 255)
-
+        pygame.draw.rect(
+            screen,
+            outer_box_color,
+            (window_x / 2 - 100, 50, window_x / 2 + 90, window_y - 60),
+            0,
+            15,
         )
 
-        pygame.draw.rect(screen, outer_box_color, (window_x/2-100, 50, window_x/2+90, window_y-60), 0, 15)
+        # ----- current color display -----
 
-# ----- current color display -----
+        pygame.draw.rect(
+            screen, (255, 255, 255), (50, window_y / 2 - 120, 100, 100), 1, 15
+        )
 
-        pygame.draw.rect(screen, (255, 255, 255), (50, window_y/2-120, 100, 100), 1, 15)
+        pygame.draw.rect(
+            screen, background_color, (70, window_y / 2 - 110, 60, 60), 0, 15
+        )
 
-        pygame.draw.rect(screen, background_color, (70, window_y/2-110, 60, 60), 0, 15)
+        pygame.draw.rect(
+            screen, (255, 255, 255), (70, window_y / 2 - 110, 60, 60), 1, 15
+        )
 
-        pygame.draw.rect(screen, (255, 255, 255), (70, window_y/2-110, 60, 60), 1, 15)
+        current_skin_surface = skin_menu_fontt.render(
+            current_skin, False, (255, 255, 255)
+        )
 
-        current_skin_surface = skin_menu_fontt.render(current_skin, False, (255, 255, 255))
+        background_surface = skin_menu_font.render(
+            "background:", False, (255, 255, 255)
+        )
 
-        background_surface = skin_menu_font.render(f"background:", False, (255, 255, 255))
+        background_hex_surface = skin_menu_font.render(
+            hex(*background_color), False, (255, 255, 255)
+        )
 
-        background_hex_surface = skin_menu_font.render(hex(*background_color), False, (255, 255, 255))
+        pygame.draw.rect(
+            screen,
+            background_color,
+            (
+                115,
+                window_y / 2 - 5,
+                background_hex_surface.get_width() + 10,
+                background_hex_surface.get_height() + 5,
+            ),
+            0,
+            5,
+        )
 
-        pygame.draw.rect(screen, background_color, (115, window_y/2-5, background_hex_surface.get_width()+10, background_hex_surface.get_height()+5), 0, 5)
+        outer_box_surface = skin_menu_font.render("outer box:", False, (255, 255, 255))
 
-        outer_box_surface = skin_menu_font.render(f"outer box:", False, (255, 255, 255))
+        outer_box_hex_surface = skin_menu_font.render(
+            hex(*outer_box_color), False, (255, 255, 255)
+        )
 
-        outer_box_hex_surface = skin_menu_font.render(hex(*outer_box_color), False, (255, 255, 255))
+        pygame.draw.rect(
+            screen,
+            outer_box_color,
+            (
+                115,
+                window_y / 2 + 25,
+                outer_box_hex_surface.get_width() + 10,
+                outer_box_hex_surface.get_height() + 5,
+            ),
+            0,
+            5,
+        )
 
-        pygame.draw.rect(screen, outer_box_color, (115, window_y/2+25, outer_box_hex_surface.get_width()+10, outer_box_hex_surface.get_height()+5), 0, 5)
+        inner_box_surface = skin_menu_font.render("inner box:", False, (255, 255, 255))
 
-        inner_box_surface = skin_menu_font.render(f"inner box:", False, (255, 255, 255))
+        inner_box_hex_surface = skin_menu_font.render(
+            hex(*inner_box_color), False, (255, 255, 255)
+        )
 
-        inner_box_hex_surface = skin_menu_font.render(hex(*inner_box_color), False, (255, 255, 255))
+        pygame.draw.rect(
+            screen,
+            inner_box_color,
+            (
+                115,
+                window_y / 2 + 55,
+                inner_box_hex_surface.get_width() + 10,
+                inner_box_hex_surface.get_height() + 5,
+            ),
+            0,
+            5,
+        )
 
-        pygame.draw.rect(screen, inner_box_color, (115, window_y/2+55, inner_box_hex_surface.get_width()+10, inner_box_hex_surface.get_height()+5), 0, 5)
+        slots_surface = skin_menu_font.render("slots:", False, (255, 255, 255))
 
-        slots_surface = skin_menu_font.render(f"slots:", False, (255, 255, 255))
+        slots_hex_surface = skin_menu_font.render(
+            hex(*slots_color), False, (255, 255, 255)
+        )
 
-        slots_hex_surface = skin_menu_font.render(hex(*slots_color), False, (255, 255, 255))
+        pygame.draw.rect(
+            screen,
+            slots_color,
+            (
+                115,
+                window_y / 2 + 85,
+                slots_hex_surface.get_width() + 10,
+                slots_hex_surface.get_height() + 5,
+            ),
+            0,
+            5,
+        )
 
-        pygame.draw.rect(screen, slots_color, (115, window_y/2+85, slots_hex_surface.get_width()+10, slots_hex_surface.get_height()+5), 0, 5)
+        # ---------------------------------
 
-# ---------------------------------
-
-# --------- skins display ---------
+        # --------- skins display ---------
 
         skin_num_x = 0
 
@@ -1444,66 +1417,151 @@ while running:
         inventory_skin = []
 
         for name, skin in all_skins.items():
-
             if skin_num_x == 5:
-
                 skin_num_x = 0
 
                 skin_num_y += 1
 
-            rect = pygame.draw.rect(screen, skin.background,(window_x/2+(75*skin_num_x)-90, window_y/2-140+(75*skin_num_y), 70, 70), 0, 15)
+            rect = pygame.draw.rect(
+                screen,
+                skin.background,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 90,
+                    window_y / 2 - 190 + (75 * skin_num_y),
+                    70,
+                    70,
+                ),
+                0,
+                15,
+            )
 
-            pygame.draw.rect(screen, (255, 255, 255),(window_x/2+(75*skin_num_x)-90, window_y/2-140+(75*skin_num_y), 70, 70), 1, 15)
+            pygame.draw.rect(
+                screen,
+                (255, 255, 255),
+                (
+                    window_x / 2 + (75 * skin_num_x) - 90,
+                    window_y / 2 - 190 + (75 * skin_num_y),
+                    70,
+                    70,
+                ),
+                1,
+                15,
+            )
 
-            pygame.draw.rect(screen, skin.background,(window_x/2+(75*skin_num_x)-76, window_y/2-135+(75*skin_num_y), 42, 10.5),0,-1, 10, 10)
+            pygame.draw.rect(
+                screen,
+                skin.background,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 76,
+                    window_y / 2 - 185 + (75 * skin_num_y),
+                    42,
+                    10.5,
+                ),
+                0,
+                -1,
+                10,
+                10,
+            )
 
-            pygame.draw.rect(screen, skin.outer_box,(window_x/2+(75*skin_num_x)-76, window_y/2-124.5+(75*skin_num_y), 42, 10.5))
+            pygame.draw.rect(
+                screen,
+                skin.outer_box,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 76,
+                    window_y / 2 - 174.5 + (75 * skin_num_y),
+                    42,
+                    10.5,
+                ),
+            )
 
-            pygame.draw.rect(screen, skin.inner_box,(window_x/2+(75*skin_num_x)-76, window_y/2-114+(75*skin_num_y), 42, 10.5))
+            pygame.draw.rect(
+                screen,
+                skin.inner_box,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 76,
+                    window_y / 2 - 164 + (75 * skin_num_y),
+                    42,
+                    10.5,
+                ),
+            )
 
-            pygame.draw.rect(screen, skin.slots,(window_x/2+(75*skin_num_x)-76, window_y/2-103.5+(75*skin_num_y), 42, 10.5),0,-1,-1,-1,10,10)
+            pygame.draw.rect(
+                screen,
+                skin.slots,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 76,
+                    window_y / 2 - 153.5 + (75 * skin_num_y),
+                    42,
+                    10.5,
+                ),
+                0,
+                -1,
+                -1,
+                -1,
+                10,
+                10,
+            )
 
-            pygame.draw.rect(screen, (255, 255, 255),(window_x/2+(75*skin_num_x)-76, window_y/2-135+(75*skin_num_y), 42, 42), 2, 10)
+            pygame.draw.rect(
+                screen,
+                (255, 255, 255),
+                (
+                    window_x / 2 + (75 * skin_num_x) - 76,
+                    window_y / 2 - 185 + (75 * skin_num_y),
+                    42,
+                    42,
+                ),
+                2,
+                10,
+            )
 
             surface = skin_menu_font.render(name, False, (255, 255, 255))
 
-            screen.blit(surface, (window_x/2+(75*skin_num_x)-55-((surface.get_width())/2), window_y/2-87.5+(75*skin_num_y)))
+            screen.blit(
+                surface,
+                (
+                    window_x / 2 + (75 * skin_num_x) - 55 - ((surface.get_width()) / 2),
+                    window_y / 2 - 137.5 + (75 * skin_num_y),
+                ),
+            )
 
             inventory_skin.append((rect, skin))
 
             skin_num_x += 1
 
-# ---------------------------------
+        # ---------------------------------
 
-        screen.blit(background_surface, (15, window_y/2))
+        screen.blit(background_surface, (15, window_y / 2))
 
-        screen.blit(background_hex_surface, (120, window_y/2))
+        screen.blit(background_hex_surface, (120, window_y / 2))
 
-        screen.blit(outer_box_surface, (15, window_y/2+30))
+        screen.blit(outer_box_surface, (15, window_y / 2 + 30))
 
-        screen.blit(outer_box_hex_surface, (120, window_y/2+30))
+        screen.blit(outer_box_hex_surface, (120, window_y / 2 + 30))
 
-        screen.blit(inner_box_surface, (15, window_y/2+60))
+        screen.blit(inner_box_surface, (15, window_y / 2 + 60))
 
-        screen.blit(inner_box_hex_surface, (120, window_y/2+60))
+        screen.blit(inner_box_hex_surface, (120, window_y / 2 + 60))
 
-        screen.blit(slots_surface, (15, window_y/2+90))
+        screen.blit(slots_surface, (15, window_y / 2 + 90))
 
-        screen.blit(slots_hex_surface, (120, window_y/2+90))
+        screen.blit(slots_hex_surface, (120, window_y / 2 + 90))
 
-        screen.blit(current_skin_surface, (100-(current_skin_surface.get_width())/2, window_y/2-42))
+        screen.blit(
+            current_skin_surface,
+            (100 - (current_skin_surface.get_width()) / 2, window_y / 2 - 42),
+        )
 
-        screen.blit(skins_title, (window_x/2-(skins_title.get_width())/2, 10))
+        screen.blit(skins_title, (window_x / 2 - (skins_title.get_width()) / 2, 10))
 
     elif menu_state == "shop":
-
         shop_surface = title.render("Shop", False, (255, 255, 255))
 
         Shop.draw(crates_rect)
 
-        pygame.draw.rect(screen, (0,0,0), (0,0,window_x,50))
+        pygame.draw.rect(screen, (0, 0, 0), (0, 0, window_x, 50))
 
-# exit btn
+        # exit btn
 
         pygame.draw.rect(screen, (255, 0, 0), exit_button_rect)
 
@@ -1511,10 +1569,9 @@ while running:
 
         pygame.draw.line(screen, (255, 255, 255), (35, 15), (15, 35), 3)
 
-        screen.blit(shop_surface, (window_x/2-shop_surface.get_width()/2, 10))
+        screen.blit(shop_surface, (window_x / 2 - shop_surface.get_width() / 2, 10))
 
         if tooltip:
-
             Shop.tooltip(tooltip_crate)
 
     pygame.display.update()
